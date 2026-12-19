@@ -80,9 +80,7 @@ async def login(
     session: AsyncSession = Depends(get_session),
 ) -> TokenPair:
     email = body.email.strip().lower()
-    user = await session.scalar(
-        select(User).where(User.email == email, User.deleted_at.is_(None))
-    )
+    user = await session.scalar(select(User).where(User.email == email, User.deleted_at.is_(None)))
     if user is None or not user.is_active or not verify_password(body.password, user.password_hash):
         raise UnauthorizedError("Invalid credentials")
 
@@ -142,9 +140,7 @@ async def logout(
 
     jti = payload.get("jti")
     if jti:
-        token_row = await session.scalar(
-            select(RefreshToken).where(RefreshToken.jti == jti)
-        )
+        token_row = await session.scalar(select(RefreshToken).where(RefreshToken.jti == jti))
         if token_row and token_row.revoked_at is None:
             token_row.revoked_at = datetime.now(UTC)
             await session.commit()

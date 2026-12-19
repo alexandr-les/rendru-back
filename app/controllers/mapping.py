@@ -40,9 +40,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         return UnprocessableResponse(exc.message)
 
     @app.exception_handler(RequestValidationError)
-    async def _request_validation(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
+    async def _request_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
         errors = exc.errors()
         message = errors[0].get("msg", "Invalid request") if errors else "Invalid request"
         return UnprocessableResponse(message)
