@@ -1,0 +1,19 @@
+services:
+  rendru-postgres:
+    image: postgres:18
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT}:5432"
+
+  rendru-back:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rendru-postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ./app:/app/app
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
+    ports:
+      - "${APP_PORT}:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
