@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
@@ -46,7 +46,6 @@ async def register(
             User.deleted_at.is_(None),
         )
     )
-    logger.info(f"++++++++++ {existing}")
 
     if existing:
         raise ConflictError("User already exists")
@@ -105,8 +104,8 @@ async def refresh(
 ) -> TokenPair:
     try:
         payload = decode_token(body.refresh_token)
-    except Exception:
-        raise UnauthorizedError("Invalid token")
+    except Exception as err:
+        raise UnauthorizedError("Invalid token") from err
 
     if payload.get("type") != "refresh":
         raise UnauthorizedError("Invalid token type")
@@ -121,7 +120,7 @@ async def refresh(
     if token_row is None:
         raise UnauthorizedError("Token revoked")
 
-    token_row.revoked_at = datetime.now(timezone.utc)
+    token_row.revoked_at = datetime.now(UTC)
 
     access = create_access_token(payload["sub"])
     new_refresh, new_jti, expires_at = create_refresh_token(payload["sub"])
@@ -147,7 +146,7 @@ async def logout(
             select(RefreshToken).where(RefreshToken.jti == jti)
         )
         if token_row and token_row.revoked_at is None:
-            token_row.revoked_at = datetime.now(timezone.utc)
+            token_row.revoked_at = datetime.now(UTC)
             await session.commit()
 
 

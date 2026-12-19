@@ -20,8 +20,8 @@ async def get_current_user(
 
     try:
         payload = decode_token(credentials.credentials)
-    except Exception:
-        raise UnauthorizedError("Invalid token")
+    except Exception as err:
+        raise UnauthorizedError("Invalid token") from err
 
     if payload.get("type") != "access":
         raise UnauthorizedError("Invalid token type")

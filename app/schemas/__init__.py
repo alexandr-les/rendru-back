@@ -7,9 +7,9 @@ from app.schemas.auth import (
 )
 
 __all__ = [
-    "RegisterRequest",
     "LoginRequest",
     "RefreshRequest",
+    "RegisterRequest",
     "TokenPair",
     "UserOut",
 ]
